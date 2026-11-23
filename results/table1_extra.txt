@@ -1,0 +1,2 @@
+theorem3_vs_closed_form_max_reldiff 2.390e-16
+perturbation_min_increase 5.646e-10
