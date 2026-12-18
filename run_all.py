@@ -1,6 +1,6 @@
 """Regenerate every table and figure of the manuscript.  Usage:  python run_all.py"""
 import subprocess, sys, time
-steps = ["verify_norm.py", "kappa_constants.py", "lowreg.py", "fide.py", "mk_tables.py", "figures.py"]
+steps = ["verify_norm.py", "kappa_constants.py", "lowreg.py", "fide.py", "mk_tables.py", "figures.py", "revision_checks.py"]
 for s in steps:
     t0 = time.time()
     print(f"=== {s}", flush=True)

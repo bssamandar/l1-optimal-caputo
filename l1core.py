@@ -107,6 +107,40 @@ def wiener_hopf_solve(t, a):
     sol = np.linalg.solve(M, rhs)
     return sol[:n + 1], sol[n + 1], np.linalg.cond(M)
 
+def L1_coeffs_nonuniform_mp(t, a, dps=60):
+    """Closed-form optimal (nonuniform L1) coefficients, Theorem 2, in mpmath."""
+    with mp.workdps(dps):
+        t = [mp.mpf(x) for x in t]
+        a = mp.mpf(a)
+        n = len(t) - 1
+        tn = t[-1]
+        g = mp.gamma(2 - a)
+        c = [None] + [((tn - t[j - 1]) ** (1 - a) - (tn - t[j]) ** (1 - a)) / (g * (t[j] - t[j - 1]))
+                      for j in range(1, n + 1)] + [mp.mpf(0)]
+        return [-c[1]] + [c[j] - c[j + 1] for j in range(1, n + 1)]
+
+
+def wiener_hopf_mp(t, a, dps=60):
+    """Solve (WH1)-(WH2) in `dps`-digit arithmetic; return coefficients and the
+    spectral (2-norm) condition number of the system matrix."""
+    with mp.workdps(dps):
+        t = [mp.mpf(x) for x in t]
+        a = mp.mpf(a)
+        n = len(t) - 1
+        M = mp.matrix(n + 2, n + 2)
+        rhs = mp.matrix(n + 2, 1)
+        g = mp.gamma(2 - a)
+        for i in range(n + 1):
+            for j in range(n + 1):
+                M[i, j] = abs(t[i] - t[j]) / 2
+            M[i, n + 1] = 1
+            M[n + 1, i] = 1
+            rhs[i] = (2 * (t[-1] - t[i]) ** (1 - a) - t[-1] ** (1 - a)) / (2 * g)
+        sol = mp.lu_solve(M, rhs)
+        S = mp.svd_r(M, compute_uv=False)
+        cond = max(S) / min(S)
+        return [sol[i] for i in range(n + 1)], cond
+
 
 def norm2_quadform(t, a, C):
     """Eq. (quadform)."""

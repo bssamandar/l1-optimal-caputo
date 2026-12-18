@@ -66,17 +66,23 @@ rows = []
 for name, n, a, t in cases:
     C = L.L1_coeffs_nonuniform(t, a)
     nA = mp.sqrt(L.norm2_closed_form(t, a))
-    Cwh, p0, cond = L.wiener_hopf_solve(t, a)
+    Cwh, p0, cond_double = L.wiener_hopf_solve(t, a)
     dWH = np.max(np.abs(Cwh - C)) / np.max(np.abs(C))
+    # high-precision check: 60-digit solve and spectral condition number
+    Cmp, cond = L.wiener_hopf_mp(t, a, dps=60)
+    Cex = L.L1_coeffs_nonuniform_mp(t, a, dps=60)
+    with mp.workdps(60):
+        dWH_mp = float(max(abs(x - y) for x, y in zip(Cmp, Cex)) / max(abs(y) for y in Cex))
+    cond = float(cond)
     nB = np.sqrt(L.norm2_quadform(t, a, Cwh))
     nC = extremal_ratio(t, a, C)
     rB = abs(nB - float(nA)) / float(nA)
     rC = float(abs(nC - nA) / nA)
     rows.append(dict(mesh=name, n=n, alpha=a, norm=float(nA), coef_WH_reldiff=dWH,
-                     cond_WH=cond, norm_quadform_reldiff=rB, extremal_ratio=float(nC),
+                     cond_WH=cond, cond_WH_double=float(cond_double), coef_WH_mp_reldiff=dWH_mp, norm_quadform_reldiff=rB, extremal_ratio=float(nC),
                      extremal_reldiff=rC))
     print(f"{name:18s} n={n:3d} a={a:4.2f} ||l||={float(nA):.10e}  WHcoef {dWH:.1e} "
-          f"(cond {cond:.1e})  quadform {rB:.1e}  extremal {rC:.1e}")
+          f"(cond {cond:.1e}, 60-digit solve {dWH_mp:.1e})  quadform {rB:.1e}  extremal {rC:.1e}")
 
 # Uniform-mesh check of Theorem 3: kappa_{1,n} h^{1-2a} vs closed form
 worst = 0.0

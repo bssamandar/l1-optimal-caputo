@@ -54,6 +54,17 @@ digits) checks both the closed form and the attainment of the bound.
   `y_{n-1}`, stop when `|Δy| < 1e-15 (1 + |y|)`, at most 30 iterations.
   Mittag-Leffler functions by their power series (120 terms, |z| ≤ 1).
 
+* Table 1, column "cond": spectral condition number of the Wiener–Hopf
+  system, computed in 60-digit arithmetic (`l1core.wiener_hopf_mp`). The
+  same routine solves the system in 60 digits; for the strongly graded case
+  α = 0.1, r = 19 (condition number 7.7·10²³) this reproduces the closed-form
+  weights to about 2·10⁻⁴⁰, while the double-precision solve has no correct
+  digits.
+* `revision_checks.py` reproduces the numbers added in the final revision:
+  the last-cell share of the squared error norm, the truncation bound for
+  κ₁(α), the tail-sum identity behind the nonsingularity of the Wiener–Hopf
+  system, and the growth of E_N(γ, α) below, at and above γ = 2 + α.
+
 ## Software versions used for the paper
 
 Python 3.13.18, NumPy 2.5.3, SciPy 1.18.1, mpmath 1.4.1, Matplotlib 3.11.2.

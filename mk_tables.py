@@ -13,7 +13,7 @@ lab = {"uniform": "uniform", "graded r=2": "graded, $r=2$", "graded r=(2-a)/a": 
 L = []
 for r in R:
     cond = float(r["cond_WH"])
-    wh = sci(r["coef_WH_reldiff"], 1) if cond < 1e15 else "fails$^{\\dagger}$"
+    wh = sci(r["coef_WH_reldiff"], 1) if cond < 1e15 else "no digits$^{\\dagger}$"
     L.append(f"{lab[r['mesh']]} & {r['n']} & {float(r['alpha']):.2f} & {float(r['norm']):.10f} & "
              f"{sci(max(float(r['extremal_reldiff']),1e-40),1)} & {wh} & {sci(cond,1)}\\\\")
 open("results/tab_verif_body.tex", "w").write("\n".join(L) + "\n")
